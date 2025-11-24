@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - XWrite Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .writing-interface {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .metric-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s;
+            transform-origin: 50% 50%;
+        }
+        
+        .sidebar-nav {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .nav-item.active {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+        }
+        
+        .content-area {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            min-height: 600px;
+        }
+        
+        .writing-editor {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 16px;
+            min-height: 200px;
+            font-size: 16px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            resize: vertical;
+        }
+        
+        .writing-editor:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+        
+        .analysis-panel {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+        
+        .suggestion-item {
+            background: white;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-left: 4px solid #4ecdc4;
+        }
+        
+        .engagement-meter {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .engagement-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        
+        .chart-container {
+            height: 300px;
+            margin-top: 20px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: #ff6b6b;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 107, 107, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .floating-action:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(255, 107, 107, 0.4);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="text-2xl font-bold text-gray-900">
+                        XWrite<span class="gradient-text">Pro</span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <button class="p-2 text-gray-600 hover:text-gray-900 relative">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6l-6-6v6z"></path>
+                            </svg>
+                            <span class="notification-badge">3</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <img src="resources/user-avatar.jpg" alt="User" class="user-avatar">
+                        <div>
+                            <div class="font-semibold text-gray-900 text-sm">Alex Johnson</div>
+                            <div class="text-xs text-gray-500">Content Creator</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid lg:grid-cols-4 gap-8">
+            <!-- Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="sidebar-nav">
+                    <h3 class="font-bold text-gray-900 mb-4">Dashboard</h3>
+                    <div class="nav-item active" data-section="writing">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Writing Assistant
+                    </div>
+                    <div class="nav-item" data-section="analytics">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        Performance
+                    </div>
+                    <div class="nav-item" data-section="ideas">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        Content Ideas
+                    </div>
+                    <div class="nav-item" data-section="coaching">
+                        <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                        </svg>
+                        Writing Coach
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="mt-8 space-y-4">
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-2xl font-bold text-gray-900">85%</div>
+                                <div class="text-sm text-gray-600">Avg. Engagement</div>
+                            </div>
+                            <div class="text-green-500">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="text-2xl font-bold text-gray-900">12.5K</div>
+                                <div class="text-sm text-gray-600">Followers</div>
+                            </div>
+                            <div class="text-blue-500">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="lg:col-span-3">
+                <!-- Writing Assistant Section -->
+                <div id="writing-section" class="content-section">
+                    <div class="content-area">
+                        <div class="flex items-center justify-between mb-6">
+                            <h2 class="text-2xl font-bold text-gray-900">Writing Assistant</h2>
+                            <div class="flex items-center space-x-3">
+                                <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
+                                    Save Draft
+                                </button>
+                                <button class="px-4 py-2 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg hover:opacity-90 transition-opacity">
+                                    Post to X
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Writing Interface -->
+                        <div class="writing-interface">
+                            <textarea 
+                                id="writing-editor" 
+                                class="writing-editor w-full" 
+                                placeholder="What's happening? Start writing your post and get real-time analysis..."
+                                rows="6"
+                            ></textarea>
+                            
+                            <!-- Real-time Metrics -->
+                            <div class="grid grid-cols-4 gap-4 mt-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-gray-900" id="char-count">0</div>
+                                    <div class="text-xs text-gray-600">Characters</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-blue-600" id="readability-score">0</div>
+                                    <div class="text-xs text-gray-600">Readability</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-600" id="engagement-score">0%</div>
+                                    <div class="text-xs text-gray-600">Engagement</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-purple-600" id="tone-analysis">-</div>
+                                    <div class="text-xs text-gray-600">Tone</div>
+                                </div>
+                            </div>
+
+                            <!-- Engagement Meter -->
+                            <div class="mt-4">
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Engagement Potential</span>
+                                    <span id="engagement-label">Analyzing...</span>
+                                </div>
+                                <div class="engagement-meter">
+                                    <div class="engagement-fill" id="engagement-fill" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analysis Panel -->
+                        <div class="analysis-panel" id="analysis-panel">
+                            <h3 class="font-semibold text-gray-900 mb-4">Writing Analysis</h3>
+                            <div id="suggestions-container">
+                                <div class="suggestion-item">
+                                    <div class="font-medium text-gray-900">Start writing to see analysis</div>
+                                    <div class="text-sm text-gray-600">Our AI will provide real-time feedback as you type</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Posts -->
+                        <div class="mt-8">
+                            <h3 class="font-semibold text-gray-900 mb-4">Recent Posts Performance</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex-1">
+                                        <div class="font-medium text-gray-900">Just launched my new course on content creation!</div>
+                                        <div class="text-sm text-gray-600">2 hours ago • 847 impressions</div>
+                                    </div>
+                                    <div class="flex items-center space-x-4 text-sm">
+                                        <span class="text-blue-600">❤️ 42</span>
+                                        <span class="text-green-600">🔄 18</span>
+                                        <span class="text-purple-600">💬 7</span>
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">High</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex-1">
+                                        <div class="font-medium text-gray-900">5 tips for better content engagement</div>
+                                        <div class="text-sm text-gray-600">5 hours ago • 1.2K impressions</div>
+                                    </div>
+                                    <div class="flex items-center space-x-4 text-sm">
+                                        <span class="text-blue-600">❤️ 89</span>
+                                        <span class="text-green-600">🔄 34</span>
+                                        <span class="text-purple-600">💬 15</span>
+                                        <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">High</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                    <div class="flex-1">
+                                        <div class="font-medium text-gray-900">Morning thoughts on creativity</div>
+                                        <div class="text-sm text-gray-600">1 day ago • 623 impressions</div>
+                                    </div>
+                                    <div class="flex items-center space-x-4 text-sm">
+                                        <span class="text-blue-600">❤️ 23</span>
+                                        <span class="text-green-600">🔄 8</span>
+                                        <span class="text-purple-600">💬 3</span>
+                                        <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">Medium</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analytics Section -->
+                <div id="analytics-section" class="content-section hidden">
+                    <div class="content-area">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Performance Analytics</h2>
+                        
+                        <!-- Key Metrics -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                            <div class="metric-card text-center">
+                                <div class="text-3xl font-bold text-blue-600 mb-1">+23%</div>
+                                <div class="text-sm text-gray-600">Engagement Rate</div>
+                                <div class="text-xs text-green-600 mt-1">↗ +5.2% this week</div>
+                            </div>
+                            <div class="metric-card text-center">
+                                <div class="text-3xl font-bold text-green-600 mb-1">8.4K</div>
+                                <div class="text-sm text-gray-600">Total Reach</div>
+                                <div class="text-xs text-green-600 mt-1">↗ +12% this week</div>
+                            </div>
+                            <div class="metric-card text-center">
+                                <div class="text-3xl font-bold text-purple-600 mb-1">2.1K</div>
+                                <div class="text-sm text-gray-600">Profile Visits</div>
+                                <div class="text-xs text-green-600 mt-1">↗ +8% this week</div>
+                            </div>
+                            <div class="metric-card text-center">
+                                <div class="text-3xl font-bold text-orange-600 mb-1">156</div>
+                                <div class="text-sm text-gray-600">New Followers</div>
+                                <div class="text-xs text-green-600 mt-1">↗ +15% this week</div>
+                            </div>
+                        </div>
+
+                        <!-- Charts -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <h3 class="font-semibold text-gray-900 mb-4">Engagement Trends</h3>
+                                <div class="chart-container" id="engagement-chart"></div>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <h3 class="font-semibold text-gray-900 mb-4">Content Performance</h3>
+                                <div class="chart-container" id="content-chart"></div>
+                            </div>
+                        </div>
+
+                        <!-- Top Performing Content -->
+                        <div class="mt-8">
+                            <h3 class="font-semibold text-gray-900 mb-4">Top Performing Content</h3>
+                            <div class="space-y-4">
+                                <div class="bg-gradient-to-r from-green-50 to-blue-50 rounded-lg p-4 border border-green-200">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex-1">
+                                            <div class="font-medium text-gray-900">Thread: 10 Content Creation Tips</div>
+                                            <div class="text-sm text-gray-600">Posted 3 days ago • 5-part thread</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-lg font-bold text-green-600">94% Score</div>
+                                            <div class="text-sm text-gray-600">2.4K impressions</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex-1">
+                                            <div class="font-medium text-gray-900">Behind the scenes of my workflow</div>
+                                            <div class="text-sm text-gray-600">Posted 5 days ago • Single post</div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-lg font-bold text-blue-600">87% Score</div>
+                                            <div class="text-sm text-gray-600">1.8K impressions</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Content Ideas Section -->
+                <div id="ideas-section" class="content-section hidden">
+                    <div class="content-area">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Content Ideas</h2>
+                        
+                        <!-- Trending Topics -->
+                        <div class="mb-8">
+                            <h3 class="font-semibold text-gray-900 mb-4">Trending in Your Niche</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div class="bg-gradient-to-r from-orange-50 to-red-50 rounded-lg p-4 border border-orange-200">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm font-medium text-orange-800">🔥 Trending</span>
+                                        <span class="text-xs text-orange-600">+245% mentions</span>
+                                    </div>
+                                    <div class="font-semibold text-gray-900 mb-1">AI in Content Creation</div>
+                                    <div class="text-sm text-gray-600 mb-3">People are discussing AI tools for creators</div>
+                                    <button class="text-orange-600 text-sm font-medium hover:text-orange-700">
+                                        Use this topic →
+                                    </button>
+                                </div>
+                                <div class="bg-gradient-to-r from-green-50 to-teal-50 rounded-lg p-4 border border-green-200">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm font-medium text-green-800">📈 Rising</span>
+                                        <span class="text-xs text-green-600">+89% mentions</span>
+                                    </div>
+                                    <div class="font-semibold text-gray-900 mb-1">Productivity Hacks</div>
+                                    <div class="text-sm text-gray-600 mb-3">Time management tips are trending</div>
+                                    <button class="text-green-600 text-sm font-medium hover:text-green-700">
+                                        Use this topic →
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Personalized Suggestions -->
+                        <div class="mb-8">
+                            <h3 class="font-semibold text-gray-900 mb-4">Suggestions for You</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white border border-gray-200 rounded-lg p-4">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <div class="font-medium text-gray-900 mb-1">Share your content creation process</div>
+                                            <div class="text-sm text-gray-600 mb-2">Your audience loves behind-the-scenes content. Show them how you create your posts.</div>
+                                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                                <span>🎯 High engagement potential</span>
+                                                <span>⏱️ 5 min read</span>
+                                            </div>
+                                        </div>
+                                        <button class="ml-4 px-3 py-1 bg-blue-100 text-blue-700 rounded text-sm font-medium hover:bg-blue-200 transition-colors">
+                                            Create Post
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <div class="font-medium text-gray-900 mb-1">Weekly reflection on your growth</div>
+                                            <div class="text-sm text-gray-600 mb-2">Share what you've learned this week about content creation.</div>
+                                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                                <span>🎯 Personal connection</span>
+                                                <span>⏱️ 3 min read</span>
+                                            </div>
+                                        </div>
+                                        <button class="ml-4 px-3 py-1 bg-blue-100 text-blue-700 rounded text-sm font-medium hover:bg-blue-200 transition-colors">
+                                            Create Post
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="bg-white border border-gray-200 rounded-lg p-4">
+                                    <div class="flex items-start justify-between">
+                                        <div class="flex-1">
+                                            <div class="font-medium text-gray-900 mb-1">Tools you use for content creation</div>
+                                            <div class="text-sm text-gray-600 mb-2">Create a thread about your favorite tools and why you use them.</div>
+                                            <div class="flex items-center space-x-4 text-xs text-gray-500">
+                                                <span>🎯 Educational content</span>
+                                                <span>⏱️ 8 min read</span>
+                                            </div>
+                                        </div>
+                                        <button class="ml-4 px-3 py-1 bg-blue-100 text-blue-700 rounded text-sm font-medium hover:bg-blue-200 transition-colors">
+                                            Create Post
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Daily Prompts -->
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-4">Today's Writing Prompts</h3>
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div class="bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg p-4">
+                                    <div class="text-purple-600 text-sm font-medium mb-2">Reflection</div>
+                                    <div class="text-gray-900 font-medium mb-2">"What inspired you to start creating content?"</div>
+                                    <button class="text-purple-600 text-sm hover:text-purple-700">Start writing →</button>
+                                </div>
+                                <div class="bg-gradient-to-br from-blue-100 to-cyan-100 rounded-lg p-4">
+                                    <div class="text-blue-600 text-sm font-medium mb-2">Educational</div>
+                                    <div class="text-gray-900 font-medium mb-2">"One thing I wish I knew before starting"</div>
+                                    <button class="text-blue-600 text-sm hover:text-blue-700">Start writing →</button>
+                                </div>
+                                <div class="bg-gradient-to-br from-green-100 to-emerald-100 rounded-lg p-4">
+                                    <div class="text-green-600 text-sm font-medium mb-2">Behind Scenes</div>
+                                    <div class="text-gray-900 font-medium mb-2">"My workspace setup for creating"</div>
+                                    <button class="text-green-600 text-sm hover:text-green-700">Start writing →</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Writing Coach Section -->
+                <div id="coaching-section" class="content-section hidden">
+                    <div class="content-area">
+                        <h2 class="text-2xl font-bold text-gray-900 mb-6">Writing Coach</h2>
+                        
+                        <!-- Progress Overview -->
+                        <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-6 mb-8">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-semibold text-gray-900">Your Writing Progress</h3>
+                                <div class="text-sm text-gray-600">Level 3 Writer</div>
+                            </div>
+                            <div class="grid md:grid-cols-3 gap-6">
+                                <div class="text-center">
+                                    <div class="relative w-24 h-24 mx-auto mb-2">
+                                        <svg class="progress-ring w-24 h-24">
+                                            <circle cx="48" cy="48" r="40" stroke="#e5e7eb" stroke-width="8" fill="transparent"/>
+                                            <circle cx="48" cy="48" r="40" stroke="#3b82f6" stroke-width="8" fill="transparent" 
+                                                    stroke-dasharray="251.2" stroke-dashoffset="75.36" class="progress-ring-circle"/>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <span class="text-lg font-bold text-blue-600">70%</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-sm font-medium text-gray-900">Clarity</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="relative w-24 h-24 mx-auto mb-2">
+                                        <svg class="progress-ring w-24 h-24">
+                                            <circle cx="48" cy="48" r="40" stroke="#e5e7eb" stroke-width="8" fill="transparent"/>
+                                            <circle cx="48" cy="48" r="40" stroke="#10b981" stroke-width="8" fill="transparent" 
+                                                    stroke-dasharray="251.2" stroke-dashoffset="50.24" class="progress-ring-circle"/>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <span class="text-lg font-bold text-green-600">80%</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-sm font-medium text-gray-900">Engagement</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="relative w-24 h-24 mx-auto mb-2">
+                                        <svg class="progress-ring w-24 h-24">
+                                            <circle cx="48" cy="48" r="40" stroke="#e5e7eb" stroke-width="8" fill="transparent"/>
+                                            <circle cx="48" cy="48" r="40" stroke="#8b5cf6" stroke-width="8" fill="transparent" 
+                                                    stroke-dasharray="251.2" stroke-dashoffset="100.48" class="progress-ring-circle"/>
+                                        </svg>
+                                        <div class="absolute inset-0 flex items-center justify-center">
+                                            <span class="text-lg font-bold text-purple-600">60%</span>
+                                        </div>
+                                    </div>
+                                    <div class="text-sm font-medium text-gray-900">Consistency</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Weekly Challenges -->
+                        <div class="mb-8">
+                            <h3 class="font-semibold text-gray-900 mb-4">This Week's Challenge</h3>
+                            <div class="bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg p-6 border border-green-200">
+                                <div class="flex items-center justify-between mb-4">
+                                    <div>
+                                        <div class="font-semibold text-gray-900">Improve Hook Writing</div>
+                                        <div class="text-sm text-gray-600">Craft compelling opening lines that grab attention</div>
+                                    </div>
+                                    <div class="text-right">
+                                        <div class="text-2xl font-bold text-green-600">3/5</div>
+                                        <div class="text-xs text-gray-600">completed</div>
+                                    </div>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mb-4">
+                                    <div class="bg-gradient-to-r from-green-400 to-emerald-500 h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                                <button class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                                    Continue Challenge
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Skill Development -->
+                        <div>
+                            <h3 class="font-semibold text-gray-900 mb-4">Skill Development Path</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center p-4 bg-gray-50 rounded-lg">
+                                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mr-4">
+                                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="font-medium text-gray-900">Grammar & Spelling Mastery</div>
+                                        <div class="text-sm text-gray-600">Completed • 95% accuracy achieved</div>
+                                    </div>
+                                    <div class="text-green-600 font-semibold">✓</div>
+                                </div>
+                                <div class="flex items-center p-4 bg-blue-50 rounded-lg border-2 border-blue-200">
+                                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mr-4">
+                                        <div class="w-6 h-6 bg-blue-600 rounded-full"></div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="font-medium text-gray-900">Engaging Storytelling</div>
+                                        <div class="text-sm text-gray-600">In Progress • 70% complete</div>
+                                    </div>
+                                    <div class="text-blue-600 font-semibold">→</div>
+                                </div>
+                                <div class="flex items-center p-4 bg-gray-50 rounded-lg opacity-60">
+                                    <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center mr-4">
+                                        <div class="w-6 h-6 bg-gray-400 rounded-full"></div>
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="font-medium text-gray-900">Advanced Thread Structure</div>
+                                        <div class="text-sm text-gray-600">Locked • Complete current level</div>
+                                    </div>
+                                    <div class="text-gray-400 font-semibold">🔒</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="floating-action" id="floating-action">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg>
+    </div>
+
+    <script src="main.js"></script>
+</body>
+</html>
